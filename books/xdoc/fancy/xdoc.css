@@ -1,0 +1,782 @@
+/*
+  ; XDOC Documentation System for ACL2
+  ; Copyright (C) 2009-2015 Centaur Technology
+  ; Copyright (C) 2026 Kestrel Institute (http://www.kestrel.edu)
+  ;
+  ; Contact:
+  ;   Centaur Technology Formal Verification Group
+  ;   7600-C N. Capital of Texas Highway, Suite 300, Austin, TX 78731, USA.
+  ;   http://www.centtech.com/
+  ;
+  ; License: (An MIT/X11-style license)
+  ;
+  ;   Permission is hereby granted, free of charge, to any person obtaining a
+  ;   copy of this software and associated documentation files (the "Software"),
+  ;   to deal in the Software without restriction, including without limitation
+  ;   the rights to use, copy, modify, merge, publish, distribute, sublicense,
+  ;   and/or sell copies of the Software, and to permit persons to whom the
+  ;   Software is furnished to do so, subject to the following conditions:
+  ;
+  ;   The above copyright notice and this permission notice shall be included in
+  ;   all copies or substantial portions of the Software.
+  ;
+  ;   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  ;   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  ;   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  ;   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  ;   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
+  ;   FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER
+  ;   DEALINGS IN THE SOFTWARE.
+  ;
+  ; Original author: Jared Davis <jared@centtech.com>
+  ; Contributing author: Grant Jurgensen <grant@kestrel.edu>
+*/
+
+/* Stylesheet for XDOC manuals.  Narrow screens (under 50em) get the mobile
+   layout, in which the navigation tree is hidden until the menu button is
+   pressed. */
+
+/* Fonts, served from lib/fonts.  They are under the SIL Open Font License;
+   see the OFL-*.txt files there. */
+
+@font-face {
+  font-family: "Lato";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/Lato-400-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Lato";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/Lato-400-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/Lato-400-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Lato";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/Lato-400-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Noto Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/NotoSerif-400-normal-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: "Noto Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/NotoSerif-400-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Noto Serif";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/NotoSerif-400-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-400-italic-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-400-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: italic;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-400-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-700-italic-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-700-italic-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: italic;
+  font-weight: 700;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-700-italic-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-400-normal-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-400-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-400-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-700-normal-greek.woff2") format("woff2");
+  unicode-range: U+0370-0377, U+037A-037F, U+0384-038A, U+038C, U+038E-03A1, U+03A3-03FF;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-700-normal-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "Source Code Pro";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("lib/fonts/SourceCodePro-700-normal-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --serif: "Noto Serif", serif;
+  --sans: "Lato", sans-serif;
+  --mono: "Source Code Pro", monospace;
+  --border-blue: #3C9DD0;
+}
+
+
+/* ----------------------------- COLORS ------------------------------ */
+
+body    { background-color: white; }
+#top    { background-color: #034569; }
+#left   { background-color: #ffcba3; }
+#right  { background-color: white; }
+
+#top, #right, #left, #parents { border-color: var(--border-blue); }
+
+h1, h2, h1 .tt, h2 .tt, h1 .v, h2 .v { color: #A64300; }
+h3, h4, h5, h3 .tt, h4 .tt, h5 .tt, h3 .v, h4 .v, h5 .v { color: #FF6700; }
+
+.box { border-color: black; }
+
+.code, .v, .tt { color: #306030; }
+.code a, .v a  { color: #309030; }
+.code, .mathblockrendered { border-color: var(--border-blue); }
+
+#nav a:hover  { background-color: #FFAB73; }
+#data a:hover { background-color: #ffffa0; }
+
+#parents { background-color: #63DB93; }
+#parents li a:hover { background-color: #00B74A; text-decoration: none; }
+
+#letters a { color: var(--border-blue); }
+#letters a:hover { text-decoration: none; color: white; background-color: #086CA2; }
+
+.dat_long { border-color: #FF6700; }
+
+.from { color: var(--border-blue); }
+
+.xtable th { background-color: #ffdcb4; }
+.xtable tr:nth-child(odd)  { background-color: #fff4e8; }
+.xtable tr:nth-child(even) { background-color: #ffffff; }
+
+
+/* ------------------------------ FONTS ------------------------------ */
+
+body { font-family: var(--serif); }
+
+#parents, #toolbar, .basepkg, h1, h2, h3, h4, h5, .sf,
+dt, .hindex, .xtable th, .jump-menu {
+  font-family: var(--sans);
+}
+
+.code, .srclink, .tt, #letters, .from, .v, .jump-menu tt {
+  font-family: var(--mono);
+}
+
+
+/* ----------------------------- TOOLBAR ----------------------------- */
+
+#letters { padding-left: .4em; }
+
+.toolbutton { display: block; }
+
+#menubutton {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+#jumpmsg { color: white; margin-right: .1em; }
+
+#jump {
+  width: 10em;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+  border: 2px solid #dadada;
+  background-clip: padding-box;
+  background-color: #ffffa0;
+}
+
+#jump:focus {
+  outline: none;
+  border-color: #9ecaed;
+  box-shadow: 0 0 10px #9ecaed;
+}
+
+#jumpform { position: relative; margin: 0; }
+
+
+/* ---------------------------- JUMP MENU ---------------------------- */
+
+.jump-menu {
+  position: absolute;
+  z-index: 300;
+  top: 100%;
+  left: 0;
+  width: 450px;
+  max-width: 90vw;
+  max-height: 500px;
+  margin: 2px 0 0 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+  overflow-x: hidden;
+  background-color: white;
+  color: black;
+  font-size: 90%;
+  border: 1px black solid;
+  border-radius: 5px;
+}
+
+.jump-menu li {
+  margin: 0;
+  padding: .25em;
+  border: 1px black solid;
+  cursor: pointer;
+}
+
+.jump-menu li.active { background-color: #ffffa0; }
+
+.jump-menu tt { font-size: 90%; }
+
+.jump-highlight { background-color: #ffffd0; }
+
+
+/* ----------------------------- TOOLTIP ----------------------------- */
+
+#xtip {
+  position: absolute;
+  z-index: 400;
+  max-width: 400px;
+  padding: 10px;
+  border-radius: 6px;
+  background-color: rgba(0, 0, 0, 0.8);
+  color: white;
+  font-family: var(--serif);
+  font-size: 90%;
+  pointer-events: none;
+}
+
+
+/* ------------------------- PARENTS DISPLAY ------------------------- */
+
+#parents {
+  padding: 10px;
+  border-bottom-width: 1px;
+  border-bottom-style: solid;
+}
+
+#parents ul {
+  margin: 0;
+  padding: 0;
+  list-style-type: none;
+}
+
+#parents li { display: inline; }
+
+#parents li a { padding: .2em 1em; }
+
+
+/* ------------------------- NAVIGATION TREE ------------------------- */
+
+.hindex {
+  list-style-type: none;
+  padding: 0;
+  font-weight: normal;
+}
+
+.hindex li { margin-bottom: 0; }
+.hindex li li { margin-left: 0.5em; }
+
+.hindex .toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.hindex .current { font-weight: bold; }
+
+
+/* ----------------------------- CONTENT ----------------------------- */
+
+img { border: 0; }
+
+.nobr { white-space: nowrap; }
+
+h1 { font-size: 2.2em; text-align: center; margin-bottom: 0; }
+h2 { font-size: 1.8em; }
+h3 { font-size: 1.5em; }
+h4 { font-size: 1.2em; }
+h5 { font-size: 1.1em; }
+
+h4, h5 { margin-bottom: 0; }
+
+li    { margin-bottom: 0.5em; }
+li li { margin-left: -1.0em; margin-bottom: 0; }
+
+dt {
+  margin-top: 1em;
+  font-weight: bold;
+}
+
+.box {
+  border-width: 1px;
+  border-style: solid;
+}
+
+.code, .mathblock, .mathblockrendered {
+  border-left-width: 3px;
+  border-left-style: solid;
+}
+
+a { text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+.srclink {
+  text-decoration: none;
+  background-color: #e0e0e0;
+  padding: 2px;
+  cursor: pointer;
+}
+
+.srclink:hover { text-decoration: none; }
+
+hr { margin-top: 2em; }
+
+.subtopics-toggle {
+  background: none;
+  border: none;
+  padding: 0;
+  cursor: pointer;
+  vertical-align: top;
+}
+
+.dat_long {
+  border-left-style: solid;
+  border-left-width: 2px;
+  margin-left: .2em;
+  padding-left: 1em;
+}
+
+.ximg { text-align: center; }
+
+.xtable {
+  border-collapse: collapse;
+  border: 1px solid black;
+}
+
+.xtable td, .xtable th {
+  vertical-align: top;
+  padding: .5em;
+}
+
+/* Math that KaTeX has not rendered (yet) is shown in red. */
+.mathblock { border-left-color: #ff6060; }
+.mathfrag  { color: #ff6060; }
+
+.from {
+  font-size: 90%;
+  text-align: center;
+  margin: -.2em 0 0 0;
+  padding: 0;
+}
+
+.basepkg {
+  float: right;
+  width: 5em;
+  text-align: center;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  margin: 0;
+  border: 3px solid #ffd0b0;
+  border-radius: 5px;
+  background-color: #ffffff;
+}
+
+
+/* --------------------- SYMBOLIC TEST VECTORS ----------------------- */
+
+.stv {
+  margin-left: 1em;
+  border: 1px solid black;
+}
+
+.stv th { font-family: var(--sans); }
+
+.stv td {
+  font-family: var(--mono);
+  text-align: right;
+  padding-left: .5em;
+  padding-right: .5em;
+}
+
+.stv_labels { background-color: #e0ffc3; }
+.stv_labels th:nth-child(even) { background-color: #e9ffd6; }
+.stv_labels th {
+  font-family: var(--sans);
+  text-align: left;
+  border-bottom: 2px solid #b0dda3;
+  border-right: 1px solid #b0dda3;
+}
+
+.stv_input_line { background-color: #ffe0c3; }
+.stv_input_line td:nth-child(even) { background-color: #ffe9d6; }
+.stv_input_line td {
+  border-bottom: 1px solid #ddb0a3;
+  border-right: 1px solid #ddb0a3;
+}
+
+.stv_output_line { background-color: #c3e0ff; }
+.stv_output_line td:nth-child(even) { background-color: #d6e9ff; }
+.stv_output_line td {
+  border-bottom: 1px solid #a3b0dd;
+  border-right: 1px solid #a3b0dd;
+}
+
+.stv_override_line { background-color: #ffb0b0; }
+.stv_override_line td:nth-child(even) { background-color: #ffc0c0; }
+.stv_override_line td {
+  border-bottom: 1px solid #ff8080;
+  border-right: 1px solid #ff8080;
+}
+
+.stv_internal_line { background-color: #ff0000; }
+.stv_internal_line td:nth-child(even) { background-color: #ffcc00; }
+.stv_internal_line td {
+  border-bottom: 1px solid #000000;
+  border-right: 1px solid #000000;
+}
+
+.stv_name {
+  border-right: 2px solid #000060;
+  text-align: left;
+  padding-right: 1em;
+}
+
+
+/* ------------------------------ SEARCH ----------------------------- */
+
+#searchmsg { color: white; margin-right: .1em; }
+
+#searchbox {
+  width: 8em;
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.3);
+  border-radius: 3px;
+  border: 2px solid #dadada;
+  background-clip: padding-box;
+  background-color: #ffffa0;
+}
+
+#searchbox:focus {
+  outline: none;
+  border-color: #9ecaed;
+  box-shadow: 0 0 10px #9ecaed;
+}
+
+#searchform { margin: 0; }
+
+
+/* ------------------------- DESKTOP LAYOUT -------------------------- */
+
+@media screen and (min-width: 50em) {
+  .mobileonly { display: none; }
+
+  body { padding: 2em; }
+
+  #top {
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    height: 60px;
+    width: 100%;
+    border-top: solid 2px;
+    border-bottom: solid 3px;
+  }
+
+  #toolbar { padding: .5em; }
+  #toolbar td { padding-left: 1em; }
+
+  #left {
+    position: fixed;
+    left: 0;
+    top: 65px;
+    bottom: 0;
+    width: 16em;
+    padding: 0;
+    overflow-y: scroll;
+    overflow-x: hidden;
+  }
+
+  #right {
+    border-left: solid 1px;
+    position: fixed;
+    left: 16em;
+    top: 65px;
+    right: 0;
+    bottom: 0;
+    overflow: auto;
+    margin: 0;
+    padding: 0 0 1em 0;
+  }
+
+  #data {
+    margin-left: 1em;
+    margin-right: 1em;
+    max-width: 45em;
+  }
+
+  h5 { margin-left: 1em; }
+
+  p, dl { margin-left: 1em; margin-right: 1em; }
+
+  li { margin-left: 1.0em; margin-right: 1em; }
+
+  dt { margin-left: 1em; }
+
+  .box {
+    margin-left: 1.5em;
+    margin-right: 1.5em;
+  }
+
+  .code, .mathblock, .mathblockrendered {
+    margin-left: 2.5em;
+    margin-right: 1em;
+    padding: .5em;
+  }
+
+  li .code { margin-left: 1em; }
+
+  .xtable {
+    margin-left: 1.5em;
+    margin-right: 1.5em;
+  }
+}
+
+@media screen and (min-width: 70em) {
+  .basepkg { margin-right: -5em; }
+}
+
+
+/* -------------------------- MOBILE LAYOUT -------------------------- */
+
+@media screen and (max-width: 50em) {
+  .desktoponly { display: none; }
+
+  body {
+    margin: 0;
+    padding: 0;
+  }
+
+  #top {
+    position: fixed;
+    z-index: 100;
+    left: 0;
+    top: 0;
+    height: 50px;
+    width: 100%;
+    border-top: solid 2px;
+    border-bottom: solid 3px;
+  }
+
+  #toolbar { padding: .4em; }
+  #toolbar td { padding-left: 1em; }
+
+  #left {
+    z-index: 50;
+    position: fixed;
+    left: 0;
+    top: 55px;
+    bottom: 0;
+    width: 16em;
+    overflow-y: scroll;
+    overflow-x: hidden;
+    display: none;
+    padding: 0 0 0 0.5em;
+  }
+
+  #left.active { display: block; }
+
+  #right {
+    border-left: solid 1px;
+    position: fixed;
+    left: 0;
+    top: 55px;
+    right: 0;
+    bottom: 0;
+    overflow: auto;
+    margin: 0;
+    width: 100%;
+    padding: 0 0 1em 0;
+  }
+
+  #data {
+    margin-left: 1em;
+    margin-right: 1em;
+    max-width: 45em;
+  }
+
+  #nav { font-size: 110%; }
+
+  .hindex li { margin-bottom: .1em; }
+  .hindex li li {
+    margin-left: 0.5em;
+    margin-bottom: 0.1em;
+  }
+  .hindex img {
+    padding-left: 0.3em;
+    padding-right: 0.3em;
+  }
+
+  .jump-menu { width: 350px; }
+
+  .box {
+    margin-left: .5em;
+    margin-right: .5em;
+  }
+
+  .box p {
+    margin-left: .5em;
+    margin-right: .5em;
+  }
+
+  .code, .mathblock, .mathblockrendered {
+    font-size: 90%;
+    margin-left: 1em;
+    margin-right: 1em;
+    padding: .5em;
+  }
+
+  .code { overflow-x: auto; }
+
+  li .code { margin-left: .5em; }
+
+  .xtable {
+    margin-left: 0.5em;
+    margin-right: 0.5em;
+  }
+
+  dt { margin-left: 1em; }
+  dd { margin-left: 1.5em; }
+
+  blockquote {
+    margin-left: 1em;
+    margin-right: 1em;
+  }
+}
+
+
+/* ------------------------------ PRINT ------------------------------ */
+
+/* Printing shows only the topic itself, with links in the text color. */
+
+@media print {
+  #top, #left, #parents, .subtopics-toggle, #xtip { display: none; }
+
+  body { margin: 0; padding: 0; }
+
+  #data { margin: 0; max-width: none; }
+
+  a { color: inherit; }
+
+  .code { white-space: pre-wrap; }
+
+  .basepkg { border-color: #999; }
+}
+

@@ -316,10 +316,7 @@
 
 (defconst *entity-info*
 
-; Warning: Keep this in sync with:
-; - wrapXdocFragment in fancy/xslt.js,
-; - wrap_xdoc_fragment in fancy/xdata2html.pl
-; - (defxdoc entities ...) in topics.lisp
+; Warning: Keep this in sync with (defxdoc entities ...) in topics.lisp.
 
 ; Each entry is of the form:
 ;  (<entity> <plaintext> <decimal-number>)

@@ -848,8 +848,9 @@ the @('my-manual') book.  For instance, @('cert.pl') users may need a
 })</li>
 
 <li>After saving a manual, you should be able to view it by going to, e.g.,
-@('mylib-manual/index.html') in your web browser.  If you want to share your
-manual with others, you should read about @(see deploying-manuals).</li>
+@('mylib-manual/index.html') in your web browser.  Its search page also needs
+the manual to be served by a web server; see @(see deploying-manuals), which
+also explains how to share your manual with others.</li>
 
 </ul>
 
@@ -1070,177 +1071,47 @@ then, you may want to do something like this:</p>
   :parents (save)
   :short "How to distribute XDOC manuals for other people to use."
 
-  :long "<p>After you have documented your books with XDOC and created a
-manual, you may wish to share your manual with coworkers, collaborators,
-customers, sponsors, etc.  The best way to do this may depend on many
-factors.</p>
+  :long "<p>A manual created by @(see save) is a static website: a directory
+of web pages, one per topic, with the scripts, styles, fonts and images they
+use.  To share it, copy the directory to any web server, or give people a copy
+of it.  No server-side software or database is needed.</p>
 
-<p>By default, the manuals created by @(see save) use only client-side
-JavaScript code.  This makes deployment very easy: you can just copy the files
-to wherever you like, and you don't even need a web server.</p>
+<h3>Search</h3>
 
-<p>This approach&mdash;just copying the default manual&mdash;is well-suited
-for:</p>
+<p>The manual's search page uses a search index made by <a
+href='https://pagefind.app'>Pagefind</a>.  The @('save') command builds the
+index when the @('pagefind') program is installed, and needs Pagefind 1.x
+from 1.5 on.  Pagefind can be installed, for instance, with @('npm install -g
+pagefind'); see its documentation for other ways.  Without the index, the
+search page only matches topic names.</p>
 
-<ul>
-<li>Browsing from your local hard-drive, or</li>
-<li>Browsing from a fast NFS drive or intranet server</li>
-</ul>
+<p>Browsers let the search page use the index only when the manual is served
+by a web server, not when its files are opened directly.  Everything else in
+the manual works either way.</p>
 
-<p>But the default manuals will <b>perform badly on slow connections</b>.  So,
-if your users are going to read the manual over, e.g., VPNs or public web
-sites, then you may wish to read on.</p>
+<h3>Viewing a Manual Locally</h3>
 
-
-<h3>Server-Supported Manuals</h3>
-
-<p>The basic reason that the default manuals are slow is that they work by
-simply loading the data for <b>every</b> topic, at startup.  As of the time of
-writing (July 2025), this comes to around 310 MB of data for the basic
-@('doc/top.lisp') manual.  It's no big deal to load 310 MB from a local hard
-drive or a fast intranet connection, but it can be quite slow over the
-internet.</p>
-
-<p>The XDOC manuals created by @('save') can be reconfigured to just load the
-@(':long') sections as they are accessed.  This results in a much
-faster-loading manual, and is how, for instance, the online XDOC manual at
-Centaur was deployed.</p>
-
-<p>This option requires a small amount of configuration, and you may need to
-coordinate with your network administrator to get certain software
-installed.</p>
-
-<p>If you want to use our scripts directly, you will need a web server that
-supports <a href='http://www.perl.org'>Perl</a> scripts with the CGI, DBI, and
-DBD::SQLite modules installed.  If for some reason this poses a problem, you
-may find that you can easily port these scripts to other popular languages,
-like PHP or Ruby, with SQLite support.</p>
-
-
-<h4>Step 1: Create the Database</h4>
-
-<p>In the manual directory you created with the @(see save) command, you should
-find a Perl script named @('xdata2sql.pl').  When you run this script, you
-should see something like the following output:</p>
+<p>Open @('index.html') in a web browser.  To use search as well, serve the
+manual's directory, for instance by running</p>
 
 @({
-$ cd my-library/manual
-$ perl xdata2sql.pl
--------------------------------------------------------------------------------
-
-xdata2sql.pl: Convert xdata.js into xdata.db (an sqlite3 database)
-
-   NOTE: Most folks don't need to run this at all!
-         If you just want to:
-          - browse an XDOC manual on your local hard drive, or
-          - share an XDOC manual on your fast intranet
-         then ignore this script and just see index.html.
-
-The main use for this script is to share XDOC manuals on the internet.  In this
-scenario, just having the web browser load in the entire (generally 20+ MB)
-xdata.js file is not very practical, because some users will have slow
-connections and will take too long to load the file.
-
-There are many ways to solve this.  Our approach is to convert xdata.js into an
-sqlite3 database, and then use a server-side script that will allow us to
-access topics only as they are requested.
-
--------------------------------------------------------------------------------
-
-; Converting xdata.js
-
-; Reading file
-; Checking file
-; Parsing JSON data.
-; Creating new xdata.db.
-; Creating xdoc_data table.
-; Populating xdoc_data table.
-; All done.
-
-To actually use the database, see xdataget.pl.
+    python3 -m http.server --bind 127.0.0.1
 })
 
-<p>After this step, you should have a new file named @('xdata.db') in your
-manual directory.  This is an SQLite3 database that has the information for
-your XDOC topics.  It should be roughly as large as @('xdata.js').</p>
+<p>in it and opening @('http://localhost:8000/').</p>
 
-<p>If you are missing some required Perl modules, then instead of the above
-output you may see a message such as</p>
+<h3>Links in Earlier Forms</h3>
 
-@({
-    Can't locate DBI.pm in @INC ...
-})
+<p>Earlier versions of XDOC manuals showed every topic at
+@('index.html?topic=KEY'); now each topic has its own page, @('KEY.html').
+The manual's @('index.html') sends links of the earlier form to the topic's
+page.  On Apache servers that allow it, the manual's @('.htaccess') file also
+redirects them, and the other earlier forms, permanently.</p>
 
-<p>In this case, you may need to ask your systems administrator to install the
-missing modules.</p>
+<h3>Archives</h3>
 
-
-<h4>Step 2: Set up the Web Server</h4>
-
-<p>Once you have created the @('xdata.db') file, you will need to copy both it
-and a different script, @('xdataget.pl'), to some directory in your web
-server.  If @('xdata.db') is not placed in the same directory as
-@('xdataget.pl'), @('xdataget.pl') will not be able to find it.</p>
-
-<p>Typically, for @('xdataget.pl') to work at all, it will need to have its
-executable bit set, and it may need to be in a special directory within your
-web server, typically named @('cgi-bin').</p>
-
-<p>To make sure the script is working, you should now load it in your web
-browser by going to, e.g., @('http://my-server/cgi-bin/xdataget.pl').  If
-everything is working, you should see a page that looks like this:</p>
-
-@({
-     {\"results\":[
-
-     ]}
-})
-
-<p>If, instead, you see a message like <i>Internal Server Error</i>, then you
-may have a permissions problem, or your web server's version of Perl may be
-missing a require library, or something else may be wrong; ask your systems
-administrator for help.</p>
-
-<p>You may also wish to load, e.g.,:</p>
-
-@({
-    http://my-server/cgi-bin/xdataget.pl?keys=ACL2____TOP
-})
-
-<p>and make sure that you can see some text from your top topic.</p>
-
-
-<h4>Step 3: Configure the Manual to use the Server</h4>
-
-<p>The final step is to edit the file @('config.js') in your manual.
-This file contains comments with the example syntax.  Basically you
-just need to change:</p>
-
-@({
-    var XDATAGET = \"\";
-})
-
-<p>To have the right URL for your xdataget.pl script, e.g., into:</p>
-
-@({
-    var XDATAGET = \"http://my-server/cgi-bin/xdataget.pl\";
-})
-
-<p>At this point, your manual should load topic data dynamically as needed.
-The result should be much faster for users on slow connections.</p>
-
-<h4>Deploying the SEO Manual</h4>
-
-<p>There is also an SEO variant of the server-supported manual which is more
-accessible to web crawlers (but less accessible to humans).  To deploy this
-manual, repeat the steps above but with the @('xdata2sql4seo.pl') script, which
-will produce @('xdata-seo.db').  You will also need to deploy to a server which
-supports PHP.</p>
-
-<p>The SEO variant of the manual is intended to be deployed in addition to the
-regular server-supported manual, not to replace it.  The SEO variant is not
-intended for typical use and is only provided to allow search engines to index
-the site.</p>")
+<p>With @(':zip-p t'), the @('save') command also archives the whole manual
+in its @('download') directory, for people who want a copy of it.</p>")
 
 (defxdoc emacs-links
   :short "Instructions for integrating XDOC web pages with <a
@@ -1842,9 +1713,7 @@ manual.</p>")
 (defxdoc entities
 
 ; Warning: Keep this in sync with *entity-info*
-; in parse-xml.lisp, wrapXdocFragment in
-; fancy/xslt.js, and
-; wrap_xdoc_fragment in fancy/xdata2html.pl
+; in parse-xml.lisp.
 
   :parents (xdoc xdoc-tests)
   :short "HTML entity support in XDOC."

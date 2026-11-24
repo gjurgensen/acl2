@@ -51,27 +51,12 @@ then
     exit 1
 fi
 
-if [ ! -f "xindex.js" ]
-then
-    echo "zip.sh: xindex.js not found?"
-    exit 1
-fi
-
-if [ ! -f "xdata.js" ]
-then
-    echo "zip.sh: xdata.js not found?"
-    exit 1
-fi
-
 rm -rf download
 
-FILES=`ls`
-echo "FILES are $FILES"
-
-mkdir -p download
-
-mkdir download/manual
-cp -R -- $FILES download/manual
+# Copy the manual into download/manual with tar, since the manual has too many
+# files to list on one command line.
+mkdir -p download/manual
+tar cf - --exclude ./download . | (cd download/manual && tar xf -)
 
 echo "Creating index.html in download/ directory"
 cp download-index.html download/index.html
@@ -79,12 +64,12 @@ cp download-index.html download/index.html
 cd download
 
 echo "Creating manual.tar.gz"
-tar cvf - manual | gzip -9 > manual.tar.gz
+tar cf - manual | gzip -9 > manual.tar.gz
 
 echo "Creating manual.tar.bz2"
-tar cvf - manual | bzip2 -z -9 > manual.tar.bz2
+tar cf - manual | bzip2 -z -9 > manual.tar.bz2
 
 echo "Creating manual.zip"
-zip -r -9 manual.zip manual
+zip -q -r -9 manual.zip manual
 
 rm -rf manual

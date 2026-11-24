@@ -30,26 +30,24 @@
 ; Original author: Jared Davis <jared@centtech.com>
 */
 
+// Renders the formula typed into the KaTeX preview page.
+
 function katexUpdate()
 {
-   console.log("Called katexUpdate");
-   var formula = String($("#katexformula").val());
-   var newdiv = jQuery("<span></span>");
-   try {
-      katex.render(formula, newdiv.get(0));
-      $("#rendermehere").html(newdiv);
-   }
-   catch (e) {
-      $("#rendermehere").html(e.message);
-   }
+    const formula = document.getElementById("katexformula").value;
+    const output = document.getElementById("rendermehere");
+    try {
+        katex.render(formula, output);
+    }
+    catch (e) {
+        output.textContent = e.message;
+    }
 }
 
-$(document).ready(function()
+document.addEventListener("DOMContentLoaded", function()
 {
     katexUpdate();
-    $("#katexformula").on("change keyup paste", function() {
-	katexUpdate();
-    });
+    document.getElementById("katexformula").addEventListener("input", katexUpdate);
 });
 
 

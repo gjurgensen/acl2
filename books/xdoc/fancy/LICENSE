@@ -9,19 +9,23 @@ Scope of this LICENSE file:
    that store the actual topic data.  This LICENSE file describes the copyright
    and licensing of the Viewer Files, only.
 
-   The topics in Content Files, such as xindex.js, xdata.js, and (in some
-   cases) xdata.db, are usually derived from ACL2 books and/or other source
+   The topics in Content Files, such as the topic pages and the xnav.js and
+   xshort.js files, are usually derived from ACL2 books and/or other source
    code files.  These topics are typically subject to their own copyright and
    licensing terms, which are beyond the scope of this LICENSE.
 
    Files in the res/ directory, if one exists, are Content Files that are not
    covered by this license.
 
+   Files in the pagefind/ directory, if one exists, are written by Pagefind
+   (https://pagefind.app), which is released under the MIT license.
+
 
 Copyright for main source files:
 
    XDOC Documentation System for ACL2
    Copyright (C) 2009-2013 Centaur Technology
+   Copyright (C) 2026 Kestrel Institute (http://www.kestrel.edu)
 
    Contact:
      Centaur Technology Formal Verification Group
@@ -53,25 +57,15 @@ Copyright for main source files:
 
 Copyrights for Supporting Libraries: (within the "lib" directory)
 
-   jQuery:
-     Copyright 2005, 2013 jQuery Foundation, Inc. and other contributors
-     Released under the MIT license.
-     http://jquery.com/
-
-   PowerTip:
-     Copyright 2013 Steven Benner
-     Released under MIT license.
-     http://stevenbenner.github.com/jquery-powertip/
-
-   Typeahead:
-     Copyright 2013 Twitter, Inc. and other contributors
-     Released under MIT license.
-     https://github.com/twitter/typeahead
-
    KaTeX:
      Copyright 2014 Khan Academy
      Released under MIT license.
      https://github.com/Khan/KaTeX
+
+   Fonts (within lib/fonts):
+     Lato, Noto Serif and Source Code Pro, from Google Fonts.
+     Released under the SIL Open Font License, Version 1.1; see the
+     OFL-*.txt files there for their copyrights.
 
 
 Copyrights for other supporting files
@@ -89,19 +83,8 @@ Copyrights for other supporting files
      - xdoc-home.png
      - xdoc-logo.png
 
-   External Link Image and View Images:
+   External Link Image:
      Copyright 2017 Defthm Consulting, LLC
 	 License: MIT/X11 Style License
 
      - Icon_External_Link.png
-     - view_flat.png
-     - view_tree.png
-
-	 
-   Printer and Download Images
-     Public Domain
-     Accessed 2017-09-28 from:
-       https://publicdomainvectors.org/
-
-     - printer.png
-     - download.png (adapted)
