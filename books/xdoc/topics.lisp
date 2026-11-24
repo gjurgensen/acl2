@@ -860,7 +860,7 @@ also explains how to share your manual with others.</li>
 @({
     (save <target-dir>
           [:redef-okp  bool]               ;; default is nil
-          [:zip-p      bool]               ;; default is t
+          [:zip-p      bool]               ;; default is nil
           [:logo-image path]               ;; default is nil
           [:error      bool]               ;; default is nil
           [:error-on-undefined-parents bool] ;; default is nil
@@ -900,11 +900,9 @@ suppress this error (and turn it into a printed warning), you can set
 
 <dt>@('zip-p')</dt>
 
-<dd>To support the <a href='download/'>Download this Manual</a>
-feature (normally accessed from the toolbar button) the @('save') command will
-zip up the manual to create @('.tar.gz'), @('.tar.bz2'), and @('.zip') files.
-If you don't care about generating these files and want to avoid the time to
-build them, you can set @(':zip-p nil').</dd>
+<dd>With @(':zip-p t'), the @('save') command also archives the whole manual
+as @('.tar.gz'), @('.tar.bz2'), and @('.zip') files in its @('download')
+directory.</dd>
 
 <dt>@(':logo-image')</dt>
 

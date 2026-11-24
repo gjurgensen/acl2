@@ -80,7 +80,7 @@
 
 (defmacro save (dir &key
                     (redef-okp  'nil)
-                    (zip-p      't)
+                    (zip-p      'nil)
                     (logo-image 'nil)
                     (error      'nil)
                     (error-on-undefined-parents 'nil)
