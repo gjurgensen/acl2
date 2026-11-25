@@ -10936,8 +10936,8 @@ found in the change log.</p>")
  <li>Broken links now properly lead to the broken-link topic.</li>
  <li>Added \"package box\" to shows what package non-ACL2 topics are from,
      to reduce confusion.</li>
- <li>Added <a href='download/'>download this manual</a> feature.</li>
- <li>Added <a href='javascript:printer_friendly()'>printer friendly</a> feature</li>
+ <li>Added download this manual feature.</li>
+ <li>Added printer friendly feature</li>
  <li>Clarified the scope of LICENSE files in XDOC manuals.</li>
  <li>Other bugfixes and cosmetic tweaks.</li>
  </ul>")

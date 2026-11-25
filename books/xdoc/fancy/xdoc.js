@@ -173,11 +173,22 @@ function expandNode(icon) {
     if (position === undefined) {
         return;
     }
-    // A node on the path lists only part of its children until expanded here.
+    // A node on the path lists only part of its children until expanded here,
+    // which adds the rest around the nodes already listed.
     const children = navEntries[position][2];
     if (list.childElementCount !== children.length) {
-        list.innerHTML = children.map(nodeHtml).join("");
-        markToggles(list);
+        const listed = new Map(
+            [...list.children].map(child => [linkKey(nodeLink(child)), child]));
+        const all = document.createElement("template");
+        all.innerHTML = children.map(nodeHtml).join("");
+        markToggles(all.content);
+        for (const child of [...all.content.children]) {
+            const kept = listed.get(linkKey(nodeLink(child)));
+            if (kept) {
+                child.replaceWith(kept);
+            }
+        }
+        list.replaceChildren(all.content);
     }
     list.hidden = false;
     icon.src = "minus.png";

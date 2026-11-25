@@ -8,6 +8,15 @@
     </FilesMatch>
 </IfModule>
 
+# Have browsers and caches check these files for changes before each use, so
+# that they match the pages, and so that xnav.js and xshort.js, whose entries
+# correspond by position, come from the same save of the manual.
+<IfModule mod_headers.c>
+    <FilesMatch "^(xnav\.js|xshort\.js|xdoc\.js|search\.js|xdoc\.css)$">
+        Header set Cache-Control "no-cache"
+    </FilesMatch>
+</IfModule>
+
 # Send links in the forms used by earlier versions of the manual to the
 # topic pages: index.html?topic=KEY, index.html?search=TEXT,
 # index-seo.php?xkey=KEY and HTML/KEY.html.  Each rule takes the manual's

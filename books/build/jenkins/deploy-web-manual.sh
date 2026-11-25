@@ -10,7 +10,7 @@
 
 ################################################################################
 
-set -e
+set -e -o pipefail
 
 ################################################################################
 
@@ -38,6 +38,12 @@ if [ ! -d $books/doc/manual ] ; then
     exit 1
 fi
 
+# The manual is saved without a search index if pagefind is not installed.
+if [ ! -f $books/doc/manual/pagefind/pagefind.js ] ; then
+    echo "ERROR: The manual has no search index, $books/doc/manual/pagefind/."
+    exit 1
+fi
+
 if [ ! -f $books/system/doc/rendered-doc-combined.lsp ] ; then
     echo "ERROR: File $books/system/doc/rendered-doc-combined.lsp does not exist."
     exit 1
@@ -53,15 +59,9 @@ rm -rf $destdirmain
 echo "mkdir -p $destdir"
 mkdir -p $destdir
 
-# Copy from source to destination and move to destination/manual/.
+# Copy from source to destination/manual/.
 echo "cp -pr $books/doc/manual $destdir/manual"
 cp -pr $books/doc/manual $destdir/manual
-echo "cd $destdir/manual"
-cd $destdir/manual
-
-# General databases
-perl "$destdir/manual/xdata2sql.pl"
-perl "$destdir/manual/xdata2sql4seo.pl"
 
 # Copy books/system/doc/rendered-doc-combined.lsp
 echo "cp -p $books/system/doc/rendered-doc-combined.lsp $destdir/"
@@ -85,12 +85,14 @@ chmod ugo+r $destdir/acl2-doc-search.gz
 
 # Deploy manual
 
-scp -o BatchMode=yes \
-    $SSH_EXTRA_ARGS \
-    -r \
-    -i "$LEEROY_MANUAL_SSH_FILE" \
-    "$destdir" \
-    $LEEROY_MANUAL_SSH_USERNAME@$MANUAL_DESTINATION:"manuals/$destdirsub"
+# Send the directory as one compressed archive, which is unpacked on arrival
+# as manuals/$destdirsub.
+tar -C "$destdirmain" -czf - "$destdirsub" \
+    | ssh -o BatchMode=yes \
+          $SSH_EXTRA_ARGS \
+          -i "$LEEROY_MANUAL_SSH_FILE" \
+          $LEEROY_MANUAL_SSH_USERNAME@$MANUAL_DESTINATION \
+          "tar -xzf - -C manuals"
 
 ssh -o BatchMode=yes \
     $SSH_EXTRA_ARGS \

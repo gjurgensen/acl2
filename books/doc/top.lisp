@@ -347,8 +347,8 @@
    (cw "Longest topics listing (length . name):~%~x0~%"
        (take 30 (reverse (mergesort lengths->names))))))
 
-; GC so the fork for the zip call of xdoc::save has a smaller chance of running
-; out of memory.
+; GC so the fork for the pagefind call of xdoc::save has a smaller chance of
+; running out of memory.
 (value-triple (hons-clear t))
 
 (value-triple
