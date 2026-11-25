@@ -59,13 +59,14 @@ const PAGEFIND_RANKING = {pageLength: 0, termSimilarity: 5};
 function resultHtml(position) {
     const [key, name] = navEntries[position];
     const short = shorts ? shorts[position] : "";
-    return `<dt><a href="${key}.html">${name}</a></dt><dd>${short}</dd>`;
+    return `<dt><a href="${keyPage(key)}">${name}</a></dt><dd>${short}</dd>`;
 }
 
-// The key of the topic page at URL, which Pagefind gives as a path.
+// The key of the topic page at URL, which Pagefind gives as a path ending in
+// PKG/NAME.html.
 function urlKey(url) {
-    const file = decodeURIComponent(url.split("/").pop());
-    return file.endsWith(".html") ? file.slice(0, -5) : file;
+    const [dir, file] = decodeURIComponent(url).split("/").slice(-2);
+    return dir + "____" + (file.endsWith(".html") ? file.slice(0, -5) : file);
 }
 
 // Map the positions of Pagefind's best matches for QUERY to their text

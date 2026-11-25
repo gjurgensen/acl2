@@ -117,16 +117,25 @@
 
 ; Static pages
 ;
-; Each topic has its own page, KEY.html, in the manual's directory.  The page
-; shows the topic's parents, :short, :long and subtopics, next to a navigation
-; tree in which the top topic is expanded, along with the path from it to the
-; topic.  The pages letter-A.html through letter-Z.html list all topics
-; alphabetically.  index.html is the top topic's page, which also sends old
-; links of the form index.html?topic=KEY to KEY.html.
+; Each topic has its own page, in a directory of the manual's directory named
+; for the topic's package: the page of the topic with key PKG____NAME is
+; PKG/NAME.html.  The page shows the topic's parents, :short, :long and
+; subtopics, next to a navigation tree in which the top topic is expanded,
+; along with the path from it to the topic.  The pages letter-A.html through
+; letter-Z.html list all topics alphabetically.  index.html is the top topic's
+; page, which also sends old links of the form index.html?topic=KEY to the
+; topic's page.
+;
+; The links in all pages are relative to the manual's directory, which a topic
+; page names as its base.
 
 (defun topic-key (name)
   ;; The key of the topic NAME, which names its page.
   (str::rchars-to-string (file-name-mangle name nil)))
+
+(defun topic-page (name)
+  ;; The page of the topic NAME, relative to the manual's directory.
+  (key-page (topic-key name)))
 
 (defun topic-html-name (name base-pkg)
   ;; The topic NAME as shown relative to the package of BASE-PKG, as HTML.
@@ -246,8 +255,8 @@
 (defun nav-node-open (name icon topics-fal acc)
   (list* "</a></nobr></li><li><ul class=\"hindex\">"
          (topic-own-html-name name topics-fal)
-         ".html\">"
-         (topic-key name)
+         "\">"
+         (topic-page name)
          "\"/><a href=\""
          icon
          "<ul class=\"hindex\"><li><nobr><img src=\""
@@ -348,8 +357,8 @@
        (parent (first parents))
        (acc (list* "</a></li>"
                    (topic-html-name parent base-pkg)
-                   ".html\">"
-                   (topic-key parent)
+                   "\">"
+                   (topic-page parent)
                    "<li><a href=\""
                    acc)))
     (page-parents (rest parents) base-pkg acc)))
@@ -361,8 +370,8 @@
        (kid (first kids))
        (acc (list* "</a></dt><dd>"
                    (topic-own-html-name kid topics-fal)
-                   ".html\">"
-                   (topic-key kid)
+                   "\">"
+                   (topic-page kid)
                    "<dt><a href=\""
                    acc))
        (acc (xml-tokens-to-html
@@ -410,13 +419,21 @@
 
 ; Page layout
 
-(defconst *page-head*
+(defconst *page-head-start*
   "<!DOCTYPE html>
 <html lang=\"en\">
 <head>
 <meta charset=\"UTF-8\">
 <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">
-<link rel=\"icon\" href=\"favicon.png\">
+")
+
+(defconst *page-head-base*
+  ;; For a page in a directory of the manual's directory.
+  "<base href=\"../\">
+")
+
+(defconst *page-head-files*
+  "<link rel=\"icon\" href=\"favicon.png\">
 <link rel=\"stylesheet\" href=\"lib/katex/katex.min.css\">
 <link rel=\"stylesheet\" href=\"xdoc.css\">
 <script defer src=\"lib/katex/katex.min.js\"></script>
@@ -464,8 +481,8 @@
   var params = new URLSearchParams(window.location.search);
   var topic = params.get(\"topic\");
   var search = params.get(\"search\");
-  if (topic && /^[A-Za-z0-9._-]+$/.test(topic)) {
-    window.location.replace(topic + \".html\");
+  if (topic && /^[A-Za-z0-9._-]+____[A-Za-z0-9._-]*$/.test(topic)) {
+    window.location.replace(topic.replace(\"____\", \"/\") + \".html\");
   } else if (search !== null) {
     window.location.replace(\"search.html?q=\" + encodeURIComponent(search));
   }
@@ -473,14 +490,19 @@
 </script>
 ")
 
-(defun page-html (title description head-extra key nav right)
+(defun page-html (title description head-extra key subdirp nav right)
   ;; A page titled TITLE, with the navigation tree NAV and the right-hand side
   ;; RIGHT.  DESCRIPTION, if not nil, is the page's description for search
   ;; engines, HEAD-EXTRA is added to the head, and KEY, if not nil, is the key
-  ;; of the page's topic.  TITLE is HTML text, DESCRIPTION is escaped for an
-  ;; HTML attribute, and all are printtrees.
-  (b* ((acc (list* "</title>
-" title "<title>XDOC &#8212; " *page-head* nil))
+  ;; of the page's topic.  SUBDIRP says whether the page is in a directory of
+  ;; the manual's directory, as opposed to the manual's directory itself.
+  ;; TITLE is HTML text, DESCRIPTION is escaped for an HTML attribute, and all
+  ;; are printtrees.
+  (b* ((acc (list *page-head-files*
+                  (if subdirp *page-head-base* "")
+                  *page-head-start*))
+       (acc (list* "</title>
+" title "<title>XDOC &#8212; " acc))
        (acc (if description
                 (list* "\">
 " description "<meta name=\"description\" content=\"" acc)
@@ -514,9 +536,9 @@
        (description (html-attr-chars short-text 0 (length short-text) nil))
        (title (topic-html-name name (cdr (assoc :base-pkg topic))))
        (state (write-file-string
-               (oslib::catpath dir (str::cat key ".html"))
+               (oslib::catpath dir (topic-page name))
                (str::printtree->str
-                (page-html title description "" key nav
+                (page-html title description "" key t nav
                            (page-right topic xtopic kids xtopics-fal topics-fal
                                        t nil)))
                state)))
@@ -524,11 +546,43 @@
         (write-file-string
          (oslib::catpath dir "index.html")
          (str::printtree->str
-          (page-html title description *index-redirect-script* key nav
+          (page-html title description *index-redirect-script* key nil nav
                      (page-right topic xtopic kids xtopics-fal topics-fal
                                  nil nil)))
          state)
       state)))
+
+(defconst *reserved-page-dirs*
+  ;; Names, in lower case, that the directory of a package's pages must not
+  ;; have: the directories of a manual's other files, and names special to
+  ;; file systems.
+  '("lib" "res" "pagefind" "download" "." ".."))
+
+(defun topic-page-dirs (topics)
+  ;; The directories of the pages of TOPICS, relative to the manual's
+  ;; directory, with duplicates.
+  (b* (((when (atom topics))
+        nil)
+       (page (topic-page (cdr (assoc :name (first topics)))))
+       (pos (position #\/ page))
+       (rest (topic-page-dirs (rest topics))))
+    (if pos
+        (cons (subseq page 0 pos) rest)
+      rest)))
+
+(defun make-page-dirs (subdirs dir state)
+  ;; Create the directories SUBDIRS of the directory DIR.
+  (b* (((when (atom subdirs))
+        state)
+       (subdir (first subdirs))
+       ((when (member-equal (str::downcase-string subdir) *reserved-page-dirs*))
+        (er hard? 'make-page-dirs
+            "The topics of a package would have their pages in the directory ~
+             ~s0 of the manual, whose name is used for other files."
+            subdir)
+        state)
+       (state (oslib::mkdir! (oslib::catpath dir subdir))))
+    (make-page-dirs (rest subdirs) dir state)))
 
 (defun save-topic-pages (topics dir top-kids topics-fal children-fal xtopics-fal
                                 all-topics state)
@@ -571,8 +625,8 @@
        (name (first names))
        (acc (list* "</a></li>"
                    (topic-own-html-name name topics-fal)
-                   ".html\">"
-                   (topic-key name)
+                   "\">"
+                   (topic-page name)
                    "<li><a href=\""
                    acc)))
     (letter-page-entries (rest names) topics-fal acc)))
@@ -593,7 +647,7 @@
                      nil))
        (state (write-file-string
                (oslib::catpath dir (letter-page-name (first letters)))
-               (str::printtree->str (page-html title nil "" nil nav right))
+               (str::printtree->str (page-html title nil "" nil nil nav right))
                state)))
     (save-letter-pages (rest letters) sections dir nav topics-fal state)))
 
@@ -630,7 +684,7 @@ search index, so only topic names are searched.</p>
 (defun save-search-page (dir nav state)
   (write-file-string (oslib::catpath dir "search.html")
                      (str::printtree->str
-                      (page-html "Search" nil *search-head* nil nav
+                      (page-html "Search" nil *search-head* nil nil nav
                                  *search-data*))
                      state))
 
@@ -735,6 +789,7 @@ search index, so only topic names are searched.</p>
   (b* ((topics-fal (topics-fal topics))
        (children-fal (children-fal topics nil))
        (top-kids (topic-children 'acl2::top topics-fal children-fal all-topics))
+       (state (make-page-dirs (mergesort (topic-page-dirs topics)) dir state))
        (state (save-topic-pages topics dir top-kids topics-fal children-fal
                                 xtopics-fal all-topics state))
        (sections (flat-sections (strnat-sort-pairs (flat-pairs topics)) #\A nil))

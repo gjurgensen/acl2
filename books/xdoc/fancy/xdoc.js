@@ -40,6 +40,9 @@
 // Data about all topics comes from xnav.js and xshort.js, which call xdocNav
 // and xdocShorts below.  They are loaded with script elements, which browsers
 // allow for pages opened from disk, unlike fetch.
+//
+// The page of the topic with key PKG____NAME is PKG/NAME.html.  All links are
+// relative to the manual's directory, which a topic page names as its base.
 
 "use strict";
 
@@ -79,24 +82,22 @@ const shortsLoaded = navLoaded.then(() => loadScript("xshort.js"));
 // ------------------------------------------------------------------------
 // Topic keys
 
+// The page of the topic with key KEY, relative to the manual's directory.
+function keyPage(key) {
+    return key.replace("____", "/") + ".html";
+}
+
 // The key of the topic a link points to, or null if it does not point to a
 // topic page.
 function linkKey(link) {
     const href = link.getAttribute("href") || "";
-    const match = /^([A-Za-z0-9._-]+____[A-Za-z0-9._-]*)\.html$/.exec(href);
-    return match ? match[1] : null;
+    const match = /^([A-Za-z0-9._-]+)\/([A-Za-z0-9._-]*)\.html$/.exec(href);
+    return match ? match[1] + "____" + match[2] : null;
 }
 
 // The key of the topic on this page, or null.
 function pageKey() {
-    if (document.body.dataset.key) {
-        return document.body.dataset.key;
-    }
-    const file = decodeURIComponent(location.pathname.split("/").pop());
-    if (file === "" || file === "index.html") {
-        return TOP_KEY;
-    }
-    return file.endsWith(".html") ? file.slice(0, -5) : null;
+    return document.body.dataset.key || null;
 }
 
 // The text of a topic name given as HTML.
@@ -125,7 +126,7 @@ function htmlText(html) {
 function nodeOpenHtml(position, icon) {
     const [key, name] = navEntries[position];
     return `<ul class="hindex"><li><nobr><img src="${icon}"/>`
-        + `<a href="${key}.html">${name}</a></nobr></li><li><ul class="hindex">`;
+        + `<a href="${keyPage(key)}">${name}</a></nobr></li><li><ul class="hindex">`;
 }
 
 const NODE_CLOSE_HTML = "</ul></li></ul>";
@@ -512,7 +513,7 @@ function setupJump() {
 
     function go(i) {
         if (i >= 0 && i < matches.length) {
-            window.location.href = navEntries[matches[i]][0] + ".html";
+            window.location.href = keyPage(navEntries[matches[i]][0]);
         }
     }
 

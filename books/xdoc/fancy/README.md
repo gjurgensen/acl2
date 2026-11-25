@@ -12,8 +12,8 @@ every manual as they are.  The pages themselves are written by
 
 | File | Contents |
 | --- | --- |
-| `KEY.html` | One page per topic, named by the topic's key, e.g., `ACL2____APPEND.html`. |
-| `index.html` | The top topic's page.  Its script also sends old links of the form `index.html?topic=KEY` to `KEY.html`. |
+| `PKG/NAME.html` | One page per topic, in a directory per package: the page of the topic with key `ACL2____APPEND` is `ACL2/APPEND.html`. |
+| `index.html` | The top topic's page.  Its script also sends old links of the form `index.html?topic=KEY` to the topic's page. |
 | `letter-A.html` ... `letter-Z.html` | All topics, alphabetically. |
 | `search.html` | The search page; see [Search](#search). |
 | `xnav.js`, `xshort.js` | Each topic's key, name and subtopics, for the navigation tree and the jump-to box, and each topic's `:short`, for descriptions shown on hover. |
@@ -30,6 +30,9 @@ It also contains the files of this directory, including:
 | `search.js` | The script of the search page. |
 | `lib/fonts/` | The fonts, from Google Fonts, under the SIL Open Font License (see the `OFL-*.txt` files there). |
 | `lib/katex/` | KaTeX, which renders the math in topics. |
+
+The links in all pages are relative to the manual's directory, which a topic
+page names as its base (`<base href="../">`).
 
 The pages work without JavaScript.  The script adds expanding and collapsing
 in the navigation tree, descriptions on hover, the jump-to box, math

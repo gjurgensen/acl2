@@ -42,8 +42,9 @@
 ; string, as tokens from parse-xml.  The output is the HTML for the topic's
 ; web page, as a printtree.
 ;
-; A link to a topic points to that topic's page, KEY.html.  Topic pages and
-; the res/ directory of images are in the same directory.
+; A link to a topic points to that topic's page, which for the key PKG____NAME
+; is PKG/NAME.html.  Links to pages and to the res/ directory of images are
+; relative to the manual's directory.
 ;
 ; Outside verbatim text (the contents of <code>, <tt>, <v>, <math> and
 ; <mathfrag>), the ASCII quote characters become typographic quotes: `` and ''
@@ -100,6 +101,14 @@
     ("stv_outputs"   . "stv_output_line")
     ("stv_internals" . "stv_internal_line")
     ("stv_overrides" . "stv_override_line")))
+
+(defun key-page (key)
+  ;; The page of the topic whose key is KEY, relative to the manual's
+  ;; directory: PKG/NAME.html for the key PKG____NAME.
+  (b* ((pos (str::strpos "____" key))
+       ((unless pos)
+        (str::cat key ".html")))
+    (str::cat (subseq key 0 pos) "/" (subseq key (+ 4 pos) nil) ".html")))
 
 (defun html-entity-strings-fal (entity-info fal)
   ;; Map the keyword of each entity in ENTITY-INFO that is not one of XML's
@@ -304,9 +313,11 @@
         (html-tokens (html-skip (rest x) 0) stack pend acc))
        (stack+ (cons name stack))
        ((when (equal name "see"))
-        (b* ((acc (cons "<a href=\"" (html-flush-quote pend acc)))
-             (acc (html-attr "topic" atts acc))
-             (acc (cons ".html\">" acc)))
+        (b* ((key (cdr (assoc-equal "topic" atts)))
+             (page (if (stringp key) (key-page key) ""))
+             (acc (cons "<a href=\"" (html-flush-quote pend acc)))
+             (acc (html-attr-chars page 0 (length page) acc))
+             (acc (cons "\">" acc)))
           (html-tokens (rest x) stack+ nil acc)))
        ((when (equal name "srclink"))
         (b* ((text (str::fast-string-append-lst

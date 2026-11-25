@@ -1101,7 +1101,9 @@ manual's directory, for instance by running</p>
 <h3>Links in Earlier Forms</h3>
 
 <p>Earlier versions of XDOC manuals showed every topic at
-@('index.html?topic=KEY'); now each topic has its own page, @('KEY.html').
+@('index.html?topic=KEY'); now each topic has its own page, in a directory
+per package: the page of the topic with key @('PKG____NAME') is
+@('PKG/NAME.html').
 The manual's @('index.html') sends links of the earlier form to the topic's
 page.  On Apache servers that allow it, the manual's @('.htaccess') file also
 redirects them, and the other earlier forms, permanently.</p>

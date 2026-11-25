@@ -129,7 +129,10 @@
 ; Links
 
 (test "<see topic=\"ACL2____APPEND\">append</see>"
-      "<a href=\"ACL2____APPEND.html\">append</a>")
+      "<a href=\"ACL2/APPEND.html\">append</a>")
+
+(test "<see topic=\"C_42____A____B\">link</see>"
+      "<a href=\"C_42/A____B.html\">link</a>")
 
 (test "<a href=\"https://example.com/?a=1&amp;b=2\">An <b>example</b></a>"
       "<a href=\"https://example.com/?a=1&amp;b=2\" target=\"_blank\"><span class=\"nobr\">An example<img src=\"Icon_External_Link.png\" title=\"External link to https://example.com/?a=1&amp;b=2\"/></span></a>")

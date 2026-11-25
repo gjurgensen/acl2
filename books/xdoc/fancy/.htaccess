@@ -19,24 +19,24 @@
 
 # Send links in the forms used by earlier versions of the manual to the
 # topic pages: index.html?topic=KEY, index.html?search=TEXT,
-# index-seo.php?xkey=KEY and HTML/KEY.html.  Each rule takes the manual's
-# directory from the requested URL (%1), so the rules work wherever the
-# manual is placed.
+# index-seo.php?xkey=KEY and HTML/KEY.html.  The page of the topic with key
+# PKG____NAME is PKG/NAME.html.  Each rule takes the manual's directory from
+# the requested URL (%1), so the rules work wherever the manual is placed.
 <IfModule mod_rewrite.c>
     RewriteEngine On
 
-    RewriteCond %{REQUEST_URI}?%{QUERY_STRING} ^(.*/)(?:index\.html)?\?(?:.*&)?topic=([A-Za-z0-9._-]+)(?:&|$)
-    RewriteRule ^ %1%2.html [R=301,L,QSD]
+    RewriteCond %{REQUEST_URI}?%{QUERY_STRING} ^(.*/)(?:index\.html)?\?(?:.*&)?topic=([A-Za-z0-9._-]+?)____([A-Za-z0-9._-]*)(?:&|$)
+    RewriteRule ^ %1%2/%3.html [R=301,L,QSD]
 
     RewriteCond %{REQUEST_URI}?%{QUERY_STRING} ^(.*/)(?:index\.html)?\?(?:.*&)?search=([^&]*)
     RewriteRule ^ %1search.html?q=%2 [R=301,L,NE]
 
-    RewriteCond %{REQUEST_URI}?%{QUERY_STRING} ^(.*/)index-seo\.php\?(?:.*&)?xkey=([A-Za-z0-9._-]+)(?:&|$)
-    RewriteRule ^ %1%2.html [R=301,L,QSD]
+    RewriteCond %{REQUEST_URI}?%{QUERY_STRING} ^(.*/)index-seo\.php\?(?:.*&)?xkey=([A-Za-z0-9._-]+?)____([A-Za-z0-9._-]*)(?:&|$)
+    RewriteRule ^ %1%2/%3.html [R=301,L,QSD]
 
     RewriteCond %{REQUEST_URI} ^(.*/)index-seo\.php$
     RewriteRule ^ %1 [R=301,L,QSD]
 
-    RewriteCond %{REQUEST_URI} ^(.*/)HTML/([A-Za-z0-9._-]+)\.html$
-    RewriteRule ^ %1%2.html [R=301,L]
+    RewriteCond %{REQUEST_URI} ^(.*/)HTML/([A-Za-z0-9._-]+?)____([A-Za-z0-9._-]*)\.html$
+    RewriteRule ^ %1%2/%3.html [R=301,L]
 </IfModule>
